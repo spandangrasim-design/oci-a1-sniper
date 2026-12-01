@@ -323,4 +323,12 @@ def main():
         if err.status in (401, 404):
             hint = " (check OCI_USER_OCID / OCI_TENANCY_OCID / OCI_FINGERPRINT / OCI_PRIVATE_KEY and policies)"
         fail(describe_error(err) + hint)
-    except oci.exceptions.Invalid
+    except oci.exceptions.InvalidConfig as err:
+        fields = err.args[0] if err.args and isinstance(err.args[0], dict) else {}
+        fail(f"Invalid OCI config, check these secrets: {', '.join(fields) or 'unknown'}")
+    except Exception as err:
+        fail(f"{type(err).__name__}: {redact(err)}")
+
+
+if __name__ == "__main__":
+    main()
